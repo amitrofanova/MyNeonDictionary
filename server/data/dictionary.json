@@ -1,0 +1,33 @@
+[
+  {
+    "id": "a55aaf38-8b4c-4176-8043-0de705439306",
+    "term": "serendipity",
+    "definition": "The fact of finding something pleasant or useful by chance.",
+    "translation": "счастливая случайность",
+    "examples": [
+      "Meeting her at the bookstore was pure serendipity."
+    ],
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z"
+  },
+  {
+    "id": "801fba0f-0f1d-4086-ae9a-b3de382f6575",
+    "term": "on the ball",
+    "definition": "Alert, competent, and quick to understand or react.",
+    "translation": "на чеку, собранный",
+    "examples": [
+      "You have to be on the ball to catch those mistakes."
+    ],
+    "createdAt": "2026-12-02T10:00:00.000Z",
+    "updatedAt": "2026-12-02T10:00:00.000Z"
+  },
+  {
+    "id": "b53b0385-0718-4396-97c5-b7d8fae6cf1f",
+    "term": "nonetheless",
+    "definition": "In spite of that; nevertheless.",
+    "translation": "тем не менее",
+    "examples": [],
+    "createdAt": "2026-12-03T10:00:00.000Z",
+    "updatedAt": "2026-12-03T10:00:00.000Z"
+  }
+]
