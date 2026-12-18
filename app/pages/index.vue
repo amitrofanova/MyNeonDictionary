@@ -2,6 +2,7 @@
 import type { DictionaryEntry } from '~/types/dictionary'
 
 const { data: entries, error, status } = await useFetch<DictionaryEntry[]>('/api/dictionary')
+const { query, filtered } = useSearch(entries)
 </script>
 
 <template>
@@ -15,15 +16,30 @@ const { data: entries, error, status } = await useFetch<DictionaryEntry[]>('/api
     <p v-else-if="!entries?.length" class="placeholder">
       No entries yet.
     </p>
-    <ul v-else class="card-list">
-      <li v-for="entry in entries" :key="entry.id">
-        <WordCard :entry="entry" />
-      </li>
-    </ul>
+    <div v-else class="dictionary-results">
+      <SearchBar v-model="query" />
+      <p
+        v-if="!filtered.length"
+        class="placeholder"
+        role="status"
+      >
+        No matching terms.
+      </p>
+      <ul v-else class="card-list">
+        <li v-for="entry in filtered" :key="entry.id">
+          <WordCard :entry="entry" />
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
 <style scoped>
+.dictionary-results {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .card-list {
   display: grid;
   gap: var(--space-3);
