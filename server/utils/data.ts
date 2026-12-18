@@ -123,6 +123,50 @@ export function parseDailyGoal(value: unknown): number {
   return n
 }
 
+export function parseStreak(value: unknown): number {
+  const n = typeof value === 'string' && value.trim() !== ''
+    ? Number(value)
+    : value
+
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Streak must be a whole number of at least 0.',
+    })
+  }
+
+  return n
+}
+
+export function parseLastCompletedDate(value: unknown): string | null {
+  if (value === null) {
+    return null
+  }
+
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Last completed date must be YYYY-MM-DD or null.',
+    })
+  }
+
+  const [year, month, day] = value.split('-').map(Number) as [number, number, number]
+  const date = new Date(year, month - 1, day)
+
+  if (
+    date.getFullYear() !== year
+    || date.getMonth() !== month - 1
+    || date.getDate() !== day
+  ) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Last completed date must be YYYY-MM-DD or null.',
+    })
+  }
+
+  return value
+}
+
 export async function readProgress(): Promise<Progress> {
   const data = await readJson('progress.json')
   if (!data || typeof data !== 'object' || Array.isArray(data)) {

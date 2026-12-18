@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import type { Progress } from '~/types/progress'
 
-const { data: progress, error, status, refresh } = await useFetch<Progress>('/api/progress')
+const { data: progress, error, status, refresh } = await useFetch<Progress>('/api/progress', {
+  key: 'progress',
+})
 
 const dailyGoal = ref<number | ''>(progress.value?.dailyGoal ?? '')
 const saving = ref(false)
 const formError = ref<string | null>(null)
 const saved = ref(false)
 
-watch(progress, (value) => {
-  if (value && !saving.value) {
-    dailyGoal.value = value.dailyGoal
+watch(() => progress.value?.dailyGoal, (value) => {
+  if (value !== undefined && !saving.value) {
+    dailyGoal.value = value
   }
 })
 

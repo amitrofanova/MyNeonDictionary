@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import type { DictionaryDraft, DictionaryEntry } from '~/types/dictionary'
 
-const { data: entries, error, status, refresh } = await useFetch<DictionaryEntry[]>('/api/dictionary')
+const dictionaryFetch = useFetch<DictionaryEntry[]>('/api/dictionary', {
+  key: 'dictionary',
+})
+const progressState = useProgress()
+const { data: entries, error, status, refresh } = await dictionaryFetch
+const { countToday, dailyGoal, progressError } = await progressState
 const { query, filtered } = useSearch(entries)
 
 const isAdding = ref(false)
@@ -152,6 +157,17 @@ async function onDelete(id: string) {
       Could not load the dictionary.
     </p>
     <div v-else class="dictionary-results">
+      <ClientOnly>
+        <DailyProgress
+          :count="countToday"
+          :goal="dailyGoal"
+          :error="Boolean(progressError)"
+        />
+        <template #fallback>
+          <p class="placeholder">Today: —</p>
+        </template>
+      </ClientOnly>
+
       <SearchBar v-if="entries?.length" v-model="query" />
 
       <ul class="card-list">

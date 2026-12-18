@@ -1,9 +1,18 @@
+<script setup lang="ts">
+const { streak, progressError } = await useProgress()
+</script>
+
 <template>
   <div class="app-shell">
     <header class="app-header">
       <NuxtLink to="/" class="app-brand">Dictionary</NuxtLink>
       <div class="app-header-end">
-        <p class="streak-stub" aria-label="Daily streak">Streak: —</p>
+        <ClientOnly>
+          <StreakBadge :streak="streak" :error="Boolean(progressError)" />
+          <template #fallback>
+            <p class="streak-badge" aria-label="Daily streak">Streak: —</p>
+          </template>
+        </ClientOnly>
         <NuxtLink to="/settings" class="settings-link">Settings</NuxtLink>
       </div>
     </header>
