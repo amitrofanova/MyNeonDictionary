@@ -45,13 +45,15 @@ export function nextStreakState(
     streak = 0
   }
 
-  if (
-    progress.dailyGoal >= 1
-    && countToday >= progress.dailyGoal
-    && lastCompletedDate !== today
-  ) {
+  const metToday = progress.dailyGoal >= 1 && countToday >= progress.dailyGoal
+
+  if (metToday && lastCompletedDate !== today) {
     streak += 1
     lastCompletedDate = today
+  }
+  else if (!metToday && lastCompletedDate === today) {
+    streak = Math.max(0, streak - 1)
+    lastCompletedDate = streak > 0 ? yesterday : null
   }
 
   return { streak, lastCompletedDate }

@@ -6,6 +6,7 @@ export async function useProgress() {
   const today = useState('local-today', () => '')
   const syncing = useState('progress-syncing', () => false)
   const syncBound = useState('progress-sync-bound', () => false)
+  let syncAgain = false
 
   const progressFetch = useFetch<Progress>('/api/progress', {
     key: 'progress',
@@ -28,7 +29,12 @@ export async function useProgress() {
 
   async function syncStreak() {
     const current = progressFetch.data.value
-    if (!today.value || !current || syncing.value) {
+    if (!today.value || !current || entriesFetch.data.value == null) {
+      return
+    }
+
+    if (syncing.value) {
+      syncAgain = true
       return
     }
 
@@ -54,6 +60,10 @@ export async function useProgress() {
     }
     finally {
       syncing.value = false
+      if (syncAgain) {
+        syncAgain = false
+        void syncStreak()
+      }
     }
   }
 
@@ -66,6 +76,7 @@ export async function useProgress() {
         countToday,
         dailyGoal,
         today,
+        () => entriesFetch.data.value,
         () => progressFetch.data.value?.streak,
         () => progressFetch.data.value?.lastCompletedDate,
       ],
