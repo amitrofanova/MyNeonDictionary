@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { DictionaryEntry } from '~/types/dictionary'
 import type { Progress } from '~/types/progress'
@@ -18,6 +18,52 @@ async function readJson(filename: string): Promise<unknown> {
   }
 }
 
+export function normalizeTerm(term: string): string {
+  return term.trim()
+}
+
+export function hasDuplicateTerm(
+  entries: DictionaryEntry[],
+  term: string,
+  exceptId?: string,
+): boolean {
+  const needle = normalizeTerm(term).toLowerCase()
+  return entries.some(
+    entry => entry.id !== exceptId && entry.term.trim().toLowerCase() === needle,
+  )
+}
+
+export function normalizeExamples(value: unknown): string[] {
+  if (typeof value === 'string') {
+    return value.split('\n').map(line => line.trim()).filter(Boolean)
+  }
+
+  if (!Array.isArray(value)) {
+    return []
+  }
+
+  return value
+    .filter((item): item is string => typeof item === 'string')
+    .map(item => item.trim())
+    .filter(Boolean)
+}
+
+async function writeJson(filename: string, data: unknown): Promise<void> {
+  const path = join(dataDir, filename)
+  const tmp = `${path}.tmp`
+
+  try {
+    await writeFile(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8')
+    await rename(tmp, path)
+  }
+  catch {
+    throw createError({
+      statusCode: 500,
+      statusMessage: `Could not write ${filename}`,
+    })
+  }
+}
+
 export async function readDictionary(): Promise<DictionaryEntry[]> {
   const data = await readJson('dictionary.json')
   if (!Array.isArray(data)) {
@@ -27,6 +73,10 @@ export async function readDictionary(): Promise<DictionaryEntry[]> {
     })
   }
   return data as DictionaryEntry[]
+}
+
+export async function writeDictionary(entries: DictionaryEntry[]): Promise<void> {
+  await writeJson('dictionary.json', entries)
 }
 
 export async function readProgress(): Promise<Progress> {
