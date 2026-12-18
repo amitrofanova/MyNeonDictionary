@@ -108,6 +108,21 @@ export async function writeDictionary(entries: DictionaryEntry[]): Promise<void>
   await writeJson('dictionary.json', entries)
 }
 
+export function parseDailyGoal(value: unknown): number {
+  const n = typeof value === 'string' && value.trim() !== ''
+    ? Number(value)
+    : value
+
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Daily goal must be a whole number of at least 1.',
+    })
+  }
+
+  return n
+}
+
 export async function readProgress(): Promise<Progress> {
   const data = await readJson('progress.json')
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -117,4 +132,8 @@ export async function readProgress(): Promise<Progress> {
     })
   }
   return data as Progress
+}
+
+export async function writeProgress(progress: Progress): Promise<void> {
+  await writeJson('progress.json', progress)
 }

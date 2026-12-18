@@ -1,6 +1,202 @@
+<script setup lang="ts">
+import type { Progress } from '~/types/progress'
+
+const { data: progress, error, status, refresh } = await useFetch<Progress>('/api/progress')
+
+const dailyGoal = ref<number | ''>(progress.value?.dailyGoal ?? '')
+const saving = ref(false)
+const formError = ref<string | null>(null)
+const saved = ref(false)
+
+watch(progress, (value) => {
+  if (value && !saving.value) {
+    dailyGoal.value = value.dailyGoal
+  }
+})
+
+watch(dailyGoal, () => {
+  saved.value = false
+})
+
+function apiErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object') {
+    const fetchError = error as {
+      data?: { message?: string, statusMessage?: string }
+      statusMessage?: string
+      message?: string
+    }
+    return fetchError.data?.statusMessage
+      || fetchError.data?.message
+      || fetchError.statusMessage
+      || fetchError.message
+      || 'Could not save settings.'
+  }
+
+  return 'Could not save settings.'
+}
+
+async function onSubmit() {
+  formError.value = null
+  saved.value = false
+
+  if (typeof dailyGoal.value !== 'number' || !Number.isInteger(dailyGoal.value) || dailyGoal.value < 1) {
+    formError.value = 'Daily goal must be a whole number of at least 1.'
+    return
+  }
+
+  saving.value = true
+
+  try {
+    await $fetch('/api/progress', {
+      method: 'PUT',
+      body: { dailyGoal: dailyGoal.value },
+    })
+    await refresh()
+    saved.value = true
+  }
+  catch (error: unknown) {
+    formError.value = apiErrorMessage(error)
+  }
+  finally {
+    saving.value = false
+  }
+}
+</script>
+
 <template>
   <section class="settings" aria-labelledby="settings-title">
     <h1 id="settings-title">Settings</h1>
-    <p class="placeholder">Daily goal settings will appear here.</p>
+
+    <p v-if="status === 'pending'" class="placeholder">
+      Loading…
+    </p>
+    <p v-else-if="error" class="placeholder" role="alert">
+      Could not load settings.
+    </p>
+    <form
+      v-else
+      class="settings-form"
+      @submit.prevent="onSubmit"
+    >
+      <div class="settings-form__field">
+        <label for="daily-goal">Daily goal</label>
+        <p id="daily-goal-hint" class="settings-form__hint">
+          How many new entries to add each day.
+        </p>
+        <input
+          id="daily-goal"
+          v-model.number="dailyGoal"
+          type="number"
+          name="dailyGoal"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          required
+          :disabled="saving"
+          aria-describedby="daily-goal-hint"
+        >
+      </div>
+
+      <p
+        v-if="formError"
+        class="settings-form__error"
+        role="alert"
+      >
+        {{ formError }}
+      </p>
+      <p
+        v-else-if="saved"
+        class="settings-form__saved"
+        role="status"
+      >
+        Saved.
+      </p>
+
+      <button
+        type="submit"
+        class="settings-form__save"
+        :disabled="saving"
+      >
+        {{ saving ? 'Saving…' : 'Save' }}
+      </button>
+    </form>
   </section>
 </template>
+
+<style scoped>
+.settings-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.settings-form__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.settings-form__field label {
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+}
+
+.settings-form__hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.settings-form__field input {
+  width: 100%;
+  max-width: 8rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.settings-form__field input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.settings-form__error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.settings-form__saved {
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+}
+
+.settings-form__save {
+  justify-self: start;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  cursor: pointer;
+}
+
+.settings-form__save:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.settings-form__save:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 48rem) {
+  .settings-form {
+    padding: var(--space-4);
+  }
+}
+</style>
