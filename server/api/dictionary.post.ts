@@ -1,35 +1,10 @@
 import type { DictionaryEntry } from '~/types/dictionary'
 
-function requiredString(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: `${field} is required.`,
-    })
-  }
-
-  return value.trim()
-}
-
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event)
-
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Invalid body.',
-    })
-  }
-
-  const payload = body as Record<string, unknown>
-  const term = normalizeTerm(requiredString(payload.term, 'Term'))
-  const definition = requiredString(payload.definition, 'Definition')
-  const translation = requiredString(payload.translation, 'Translation')
-  const examples = normalizeExamples(payload.examples)
-
+  const draft = parseDictionaryDraft(await readBody(event))
   const dictionary = await readDictionary()
 
-  if (hasDuplicateTerm(dictionary, term)) {
+  if (hasDuplicateTerm(dictionary, draft.term)) {
     throw createError({
       statusCode: 409,
       statusMessage: 'That term already exists.',
@@ -39,10 +14,10 @@ export default defineEventHandler(async (event) => {
   const now = new Date().toISOString()
   const entry: DictionaryEntry = {
     id: crypto.randomUUID(),
-    term,
-    definition,
-    translation,
-    examples,
+    term: draft.term,
+    definition: draft.definition,
+    translation: draft.translation,
+    examples: draft.examples,
     createdAt: now,
     updatedAt: now,
   }

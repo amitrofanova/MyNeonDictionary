@@ -5,10 +5,21 @@ const { data: entries, error, status, refresh } = await useFetch<DictionaryEntry
 const { query, filtered } = useSearch(entries)
 
 const isAdding = ref(false)
+const editingId = ref<string | null>(null)
+const deletingId = ref<string | null>(null)
+const errorEntryId = ref<string | null>(null)
 const saving = ref(false)
 const saveError = ref<string | null>(null)
 
+const isBusy = computed(() => saving.value || deletingId.value !== null)
+
 function startAdd() {
+  if (isBusy.value) {
+    return
+  }
+
+  editingId.value = null
+  errorEntryId.value = null
   saveError.value = null
   isAdding.value = true
 }
@@ -22,7 +33,27 @@ function cancelAdd() {
   saveError.value = null
 }
 
-function saveErrorMessage(error: unknown): string {
+function startEdit(id: string) {
+  if (isBusy.value) {
+    return
+  }
+
+  isAdding.value = false
+  errorEntryId.value = null
+  saveError.value = null
+  editingId.value = id
+}
+
+function cancelEdit() {
+  if (saving.value) {
+    return
+  }
+
+  editingId.value = null
+  saveError.value = null
+}
+
+function apiErrorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object') {
     const fetchError = error as {
       data?: { message?: string, statusMessage?: string }
@@ -33,10 +64,14 @@ function saveErrorMessage(error: unknown): string {
       || fetchError.data?.message
       || fetchError.statusMessage
       || fetchError.message
-      || 'Could not save the entry.'
+      || fallback
   }
 
-  return 'Could not save the entry.'
+  return fallback
+}
+
+function entryPath(id: string) {
+  return `/api/dictionary/${encodeURIComponent(id)}`
 }
 
 async function onSave(draft: DictionaryDraft) {
@@ -53,10 +88,57 @@ async function onSave(draft: DictionaryDraft) {
     isAdding.value = false
   }
   catch (error: unknown) {
-    saveError.value = saveErrorMessage(error)
+    saveError.value = apiErrorMessage(error, 'Could not save the entry.')
   }
   finally {
     saving.value = false
+  }
+}
+
+async function onUpdate(id: string, draft: DictionaryDraft) {
+  saving.value = true
+  saveError.value = null
+
+  try {
+    await $fetch(entryPath(id), {
+      method: 'PUT',
+      body: draft,
+    })
+    await refresh()
+    editingId.value = null
+  }
+  catch (error: unknown) {
+    saveError.value = apiErrorMessage(error, 'Could not save the entry.')
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+async function onDelete(id: string) {
+  if (isBusy.value) {
+    return
+  }
+
+  deletingId.value = id
+  errorEntryId.value = null
+  saveError.value = null
+
+  try {
+    await $fetch(entryPath(id), {
+      method: 'DELETE',
+    })
+    if (editingId.value === id) {
+      editingId.value = null
+    }
+    await refresh()
+  }
+  catch (error: unknown) {
+    errorEntryId.value = id
+    saveError.value = apiErrorMessage(error, 'Could not delete the entry.')
+  }
+  finally {
+    deletingId.value = null
   }
 }
 </script>
@@ -85,13 +167,29 @@ async function onSave(draft: DictionaryDraft) {
           <button
             type="button"
             class="add-entry"
+            :disabled="isBusy"
             @click="startAdd"
           >
             Add entry
           </button>
         </li>
         <li v-for="entry in filtered" :key="entry.id">
-          <WordCard :entry="entry" />
+          <WordForm
+            v-if="editingId === entry.id"
+            :initial="entry"
+            :saving="saving"
+            :error="saveError"
+            @save="draft => onUpdate(entry.id, draft)"
+            @cancel="cancelEdit"
+          />
+          <WordCard
+            v-else
+            :entry="entry"
+            :busy="deletingId === entry.id"
+            :error="errorEntryId === entry.id ? saveError : null"
+            @edit="startEdit(entry.id)"
+            @delete="onDelete(entry.id)"
+          />
         </li>
       </ul>
 
@@ -137,6 +235,11 @@ async function onSave(draft: DictionaryDraft) {
   font-weight: 650;
   text-align: left;
   cursor: pointer;
+}
+
+.add-entry:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .add-entry:focus-visible {

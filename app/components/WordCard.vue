@@ -1,21 +1,116 @@
 <script setup lang="ts">
 import type { DictionaryEntry } from '~/types/dictionary'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   entry: DictionaryEntry
+  busy?: boolean
+  error?: string | null
+}>(), {
+  busy: false,
+  error: null,
+})
+
+const emit = defineEmits<{
+  edit: []
+  delete: []
 }>()
 
 const revealed = ref(false)
+const confirmingDelete = ref(false)
 const panelId = `translation-${props.entry.id}`
 
 function toggleTranslation() {
   revealed.value = !revealed.value
 }
+
+function startDelete() {
+  if (props.busy) {
+    return
+  }
+
+  confirmingDelete.value = true
+}
+
+function cancelDelete() {
+  if (props.busy) {
+    return
+  }
+
+  confirmingDelete.value = false
+}
+
+function confirmDelete() {
+  if (props.busy) {
+    return
+  }
+
+  confirmingDelete.value = false
+  emit('delete')
+}
+
+function startEdit() {
+  if (props.busy) {
+    return
+  }
+
+  confirmingDelete.value = false
+  emit('edit')
+}
 </script>
 
 <template>
   <article class="word-card">
-    <h2 class="word-card__term">{{ entry.term }}</h2>
+    <div class="word-card__top">
+      <h2 class="word-card__term">{{ entry.term }}</h2>
+      <div class="word-card__actions">
+        <template v-if="confirmingDelete">
+          <p class="word-card__confirm">Delete this entry?</p>
+          <button
+            type="button"
+            class="word-card__delete"
+            :disabled="busy"
+            @click="confirmDelete"
+          >
+            Confirm
+          </button>
+          <button
+            type="button"
+            class="word-card__edit"
+            :disabled="busy"
+            @click="cancelDelete"
+          >
+            Cancel
+          </button>
+        </template>
+        <template v-else>
+          <button
+            type="button"
+            class="word-card__edit"
+            :disabled="busy"
+            @click="startEdit"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            class="word-card__delete"
+            :disabled="busy"
+            @click="startDelete"
+          >
+            Delete
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <p
+      v-if="error"
+      class="word-card__error"
+      role="alert"
+    >
+      {{ error }}
+    </p>
+
     <p class="word-card__definition">{{ entry.definition }}</p>
 
     <div v-if="entry.translation" class="word-card__translation-block">
@@ -62,10 +157,65 @@ function toggleTranslation() {
   background: var(--color-surface);
 }
 
+.word-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .word-card__term {
+  flex: 1 1 8rem;
   font-size: var(--font-size-md);
   font-weight: 700;
   line-height: 1.3;
+}
+
+.word-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.word-card__confirm {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.word-card__edit,
+.word-card__delete {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.word-card__delete {
+  color: var(--color-danger);
+}
+
+.word-card__edit:disabled,
+.word-card__delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.word-card__edit:focus-visible,
+.word-card__delete:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.word-card__error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
 }
 
 .word-card__definition {

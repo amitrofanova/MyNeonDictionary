@@ -1,6 +1,6 @@
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { DictionaryEntry } from '~/types/dictionary'
+import type { DictionaryDraft, DictionaryEntry } from '~/types/dictionary'
 import type { Progress } from '~/types/progress'
 
 const dataDir = join(process.cwd(), 'server/data')
@@ -46,6 +46,35 @@ export function normalizeExamples(value: unknown): string[] {
     .filter((item): item is string => typeof item === 'string')
     .map(item => item.trim())
     .filter(Boolean)
+}
+
+function requiredString(value: unknown, field: string): string {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${field} is required.`,
+    })
+  }
+
+  return value.trim()
+}
+
+export function parseDictionaryDraft(body: unknown): DictionaryDraft {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Invalid body.',
+    })
+  }
+
+  const payload = body as Record<string, unknown>
+
+  return {
+    term: normalizeTerm(requiredString(payload.term, 'Term')),
+    definition: requiredString(payload.definition, 'Definition'),
+    translation: requiredString(payload.translation, 'Translation'),
+    examples: normalizeExamples(payload.examples),
+  }
 }
 
 async function writeJson(filename: string, data: unknown): Promise<void> {
