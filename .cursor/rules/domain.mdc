@@ -1,0 +1,29 @@
+---
+description: Dictionary data model, uniqueness, search, and daily streak rules
+alwaysApply: true
+---
+
+# Domain
+
+One record type for words and phrases (no `kind` field).
+
+```ts
+// dictionary.json — array of:
+{ id, term, definition, translation, examples, createdAt, updatedAt }
+```
+
+- `term`: English headword/phrase. Unique after `trim` + case-insensitive compare. Duplicates → 409.
+- `definition`: English. `translation`: Russian (hidden in UI until revealed).
+- `examples`: Optional (`[]` allowed).
+- `createdAt` / `updatedAt`: ISO UTC instants. **New inserts only** count toward the daily goal. Edits never count. Extra inserts the same local day still count that day (progress may exceed the goal).
+
+```ts
+// progress.json
+{ dailyGoal: number, streak: number, lastCompletedDate: string | null }
+```
+
+Same machine does not make `createdAt.slice(0, 10)` safe: that prefix is the **UTC** calendar day. Convert the instant to a local `YYYY-MM-DD` in the **browser** (`getFullYear` / `getMonth` / `getDate` or `Intl`). `lastCompletedDate` is that local date. Persist streak fields via the API after the client computes them.
+
+Streak: +1 when `dailyGoal` is met that local day. If local midnight passes without meeting the goal, streak becomes **0**. No freeze, no restore.
+
+Search filters **`term` only** (case-insensitive substring). Not definition, translation, or examples.

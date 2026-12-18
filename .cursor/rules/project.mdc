@@ -1,0 +1,28 @@
+---
+description: Stack, workflow, and hard project constraints
+alwaysApply: true
+---
+
+# Project
+
+Personal English dictionary (one user, local Node). Vue 3 + Nuxt 4 + TypeScript. Default Nuxt SSR. UI copy in English.
+
+Do not add dependencies unless the user explicitly asks. Pinia and VueUse are allowed when they make the code cleaner. Still no Tailwind, Sass, GSAP, date-fns, uuid, lodash.
+
+Use the platform: Vue, Nuxt/Nitro, native `fetch`/`Date`/`crypto.randomUUID`, native CSS.
+
+## Persistence
+
+Every user-visible change (entries, settings, streak) must survive a full page reload. Write it to JSON through the Nitro API before treating it as saved. Do not rely on in-memory Pinia/composable state or localStorage as the source of truth.
+
+## Iteration
+
+Each chat does **one** agreed step, then **stops**. Do not start the next step, "while we're here" features, extra pages, or visual experiments unless that is the step.
+
+End of step: what changed, how to verify by hand, what was deliberately not done, and a **proposed commit message**. Do not create the commit.
+
+Follow the existing folder layout. Do not invent a second backend, a BFF, or client reads of JSON files.
+
+## Out of scope until asked
+
+Hosting, auth, multi-user, import/export, audio, tags, fuzzy search.

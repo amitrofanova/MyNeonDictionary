@@ -1,0 +1,18 @@
+---
+description: Mobile-first neon UI, compact cards, inline add/edit, motion
+alwaysApply: true
+---
+
+# UI
+
+Mobile-first native CSS only: custom properties, cascade `@layer`, flex/grid, container queries if needed, CSS transitions/animations. No utility frameworks.
+
+Visual target: **neon arcade**. Do not run a theme experiment unless the current step is that experiment. Keep tokens in CSS variables so the theme pass can change color/motion without rewriting structure.
+
+Each dictionary row is a **compact card**. Reading mode = text. **Edit** turns that card's text into the same inputs as a new row. **Add** (visible on the list, not a modal, not `/add`) inserts an input-row in the list. Save/cancel stay on the row.
+
+Russian `translation` is hidden until click/tap/keyboard activate. Do not leave the secret in the accessibility tree while collapsed. Honor `prefers-reduced-motion`.
+
+Streak (days without a skip) lives in a corner. Daily progress vs goal is visible near the list. Settings hold the daily goal number.
+
+Empty, error, and "no search results" states are required when the surface exists. Do not add libraries for animation.

@@ -1,0 +1,27 @@
+---
+description: Nuxt app structure and Nitro JSON persistence API
+globs: app/**/*.{vue,ts}, server/**/*.ts, nuxt.config.ts
+alwaysApply: false
+---
+
+# Nuxt / Nitro
+
+```
+app/pages/            # routes (list is home)
+app/components/       # WordCard, search, streak, settings pieces
+app/composables/      # useDictionary, useSearch, useProgress, useSettings
+app/assets/css/       # tokens, reset, motion
+app/types/
+server/api/           # HTTP only; no business UI
+server/data/          # dictionary.json, progress.json
+```
+
+Dictionary and progress are **only** read/written through Nitro routes. Pages use `useFetch` / `$fetch`. Never import JSON in the client, never `fetch('/dictionary.json')` from `public/`.
+
+Pinia (or composables + `useState`) may cache data in memory. Hydrate from the API; persist only by writing through the API. Pinia persist plugins / localStorage are not the source of truth.
+
+Keep handlers small: validate, normalize `term`, enforce uniqueness, persist the whole JSON array atomically enough for a single local process. Use `crypto.randomUUID()` for ids.
+
+SSR: render the first list on the server; search, reveal-translation, inline edit/add, and streak/local-date logic are client interactions (`ClientOnly` for streak if needed to avoid TZ hydration mismatch).
+
+Scoped or colocated CSS in Vue SFCs is fine; shared tokens live in `app/assets/css/`. Do not introduce CSS preprocessors.
