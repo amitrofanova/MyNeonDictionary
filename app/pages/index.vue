@@ -15,24 +15,20 @@ const { data: entries, error, status } = await useFetch<DictionaryEntry[]>('/api
     <p v-else-if="!entries?.length" class="placeholder">
       No entries yet.
     </p>
-    <ul v-else class="term-list">
+    <ul v-else class="card-list">
       <li v-for="entry in entries" :key="entry.id">
-        {{ entry.term }}
+        <WordCard :entry="entry" />
       </li>
     </ul>
   </section>
 </template>
 
 <style scoped>
-.term-list {
+.card-list {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.term-list li {
-  font-weight: 650;
 }
 </style>
