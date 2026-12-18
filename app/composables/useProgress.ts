@@ -1,5 +1,6 @@
 import type { DictionaryEntry } from '~/types/dictionary'
 import type { Progress } from '~/types/progress'
+import { readCssDuration } from '~/utils/motion'
 
 export async function useProgress() {
   const today = useState('local-today', () => '')
@@ -15,6 +16,8 @@ export async function useProgress() {
 
   const dailyGoal = computed(() => progressFetch.data.value?.dailyGoal ?? 0)
   const streak = computed(() => progressFetch.data.value?.streak ?? 0)
+  const goalCelebrating = useState('goal-celebrating', () => false)
+  const streakCelebrating = useState('streak-celebrating', () => false)
   const countToday = computed(() => {
     if (!today.value) {
       return 0
@@ -73,6 +76,42 @@ export async function useProgress() {
 
     void syncStreak()
 
+    const timers = { goal: 0, streak: 0 }
+
+    function pulse(flag: { value: boolean }, key: 'goal' | 'streak') {
+      const ms = readCssDuration('--duration-celebrate')
+      if (ms <= 0) {
+        return
+      }
+
+      flag.value = true
+      window.clearTimeout(timers[key])
+      timers[key] = window.setTimeout(() => {
+        flag.value = false
+      }, ms)
+    }
+
+    watch(countToday, (count, previous) => {
+      const goal = dailyGoal.value
+      if (goal < 1 || count < goal) {
+        goalCelebrating.value = false
+        window.clearTimeout(timers.goal)
+        return
+      }
+
+      if (previous !== undefined && previous < goal) {
+        pulse(goalCelebrating, 'goal')
+      }
+    })
+
+    watch(streak, (value, previous) => {
+      if (previous === undefined || value <= previous) {
+        return
+      }
+
+      pulse(streakCelebrating, 'streak')
+    })
+
     window.setInterval(() => {
       const nextDay = localDateKey()
       if (nextDay !== today.value) {
@@ -101,6 +140,8 @@ export async function useProgress() {
     dailyGoal,
     streak,
     countToday,
+    goalCelebrating,
+    streakCelebrating,
     refreshProgress: progressFetch.refresh,
   }
 }

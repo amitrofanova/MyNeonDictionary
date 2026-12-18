@@ -69,10 +69,10 @@ async function onSubmit() {
   <section class="settings" aria-labelledby="settings-title">
     <h1 id="settings-title">Settings</h1>
 
-    <p v-if="status === 'pending'" class="placeholder">
+    <p v-if="status === 'pending'" class="empty-state">
       Loading…
     </p>
-    <p v-else-if="error" class="placeholder" role="alert">
+    <p v-else-if="error" class="empty-state empty-state--alert" role="alert">
       Could not load settings.
     </p>
     <form
