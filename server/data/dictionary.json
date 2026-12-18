@@ -1,5 +1,16 @@
 [
   {
+    "id": "e5a09a74-53d1-4102-91cc-318bcf1c59c6",
+    "term": "ultimately",
+    "definition": "finally; in the end",
+    "translation": "в конечном счете",
+    "examples": [
+      "ultimately he has only himself to blame"
+    ],
+    "createdAt": "2026-12-18T06:35:27.403Z",
+    "updatedAt": "2026-12-18T06:35:27.403Z"
+  },
+  {
     "id": "36032870-f7ea-4a08-a0d6-f532ff142d75",
     "term": "ultimate",
     "definition": "being or happening at the end of the process; final",

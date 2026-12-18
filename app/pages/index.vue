@@ -244,18 +244,33 @@ async function onDelete(id: string) {
   width: 100%;
   margin: 0;
   padding: var(--space-3);
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--color-accent);
   border-radius: var(--radius-md);
-  background: transparent;
+  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
   color: var(--color-accent);
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-align: left;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 12px color-mix(in srgb, var(--color-accent) 12%, transparent);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.add-entry:hover:not(:disabled),
+.add-entry:focus-visible {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  box-shadow: var(--glow-accent);
 }
 
 .add-entry:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 .add-entry:focus-visible {

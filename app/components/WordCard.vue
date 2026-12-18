@@ -152,9 +152,20 @@ function startEdit() {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--panel-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--panel-bg);
+  box-shadow: var(--panel-shadow);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.word-card:hover {
+  border-color: var(--color-accent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent),
+    var(--glow-accent-2);
 }
 
 .word-card__top {
@@ -167,9 +178,15 @@ function startEdit() {
 
 .word-card__term {
   flex: 1 1 8rem;
+  color: var(--color-accent);
+  font-family: var(--font-display);
   font-size: var(--font-size-md);
   font-weight: 700;
+  letter-spacing: 0.02em;
   line-height: 1.3;
+  text-shadow:
+    0 0 2px color-mix(in srgb, var(--color-accent) 80%, white),
+    0 0 8px var(--color-accent);
 }
 
 .word-card__actions {
@@ -187,24 +204,47 @@ function startEdit() {
 .word-card__edit,
 .word-card__delete {
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 75%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--color-accent);
-  font-size: var(--font-size-sm);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.word-card__edit:hover:not(:disabled),
+.word-card__edit:focus-visible {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  box-shadow: var(--glow-accent);
 }
 
 .word-card__delete {
+  border-color: color-mix(in srgb, var(--color-danger) 80%, transparent);
   color: var(--color-danger);
+}
+
+.word-card__delete:hover:not(:disabled),
+.word-card__delete:focus-visible {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  box-shadow: var(--glow-danger);
 }
 
 .word-card__edit:disabled,
 .word-card__delete:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 .word-card__edit:focus-visible,
@@ -216,6 +256,7 @@ function startEdit() {
 .word-card__error {
   font-size: var(--font-size-sm);
   color: var(--color-danger);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 
 .word-card__definition {
@@ -230,14 +271,28 @@ function startEdit() {
 
 .word-card__reveal {
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font-size: var(--font-size-sm);
+  padding: 0.3rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent-2) 75%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-2);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.word-card__reveal:hover,
+.word-card__reveal:focus-visible {
+  background: color-mix(in srgb, var(--color-accent-2) 14%, transparent);
+  box-shadow: var(--glow-accent-2);
 }
 
 .word-card__reveal:focus-visible {
@@ -247,7 +302,8 @@ function startEdit() {
 
 .word-card__translation {
   font-size: var(--font-size-sm);
-  color: var(--color-accent);
+  color: var(--color-accent-2);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-2) 55%, transparent);
 }
 
 .reveal-enter-active,
@@ -287,7 +343,7 @@ function startEdit() {
 
 .word-card__examples li {
   padding-inline-start: 0.75em;
-  border-inline-start: 2px solid var(--color-border);
+  border-inline-start: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
   font-style: italic;
 }
 

@@ -130,9 +130,10 @@ async function onSubmit() {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--panel-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--panel-bg);
+  box-shadow: var(--panel-shadow);
 }
 
 .settings-form__field {
@@ -141,8 +142,12 @@ async function onSubmit() {
 }
 
 .settings-form__field label {
-  font-size: var(--font-size-sm);
-  font-weight: 650;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .settings-form__hint {
@@ -154,10 +159,21 @@ async function onSubmit() {
   width: 100%;
   max-width: 8rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  background: var(--field-bg);
   color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  box-shadow: inset 0 0 12px color-mix(in srgb, var(--color-accent) 8%, transparent);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.settings-form__field input:focus {
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-accent);
 }
 
 .settings-form__field input:focus-visible {
@@ -165,14 +181,20 @@ async function onSubmit() {
   outline-offset: 2px;
 }
 
+.settings-form__field input:disabled {
+  opacity: 0.6;
+}
+
 .settings-form__error {
   font-size: var(--font-size-sm);
   color: var(--color-danger);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 
 .settings-form__saved {
   font-size: var(--font-size-sm);
   color: var(--color-accent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
 
 .settings-form__save {
@@ -182,13 +204,29 @@ async function onSubmit() {
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-sm);
   background: var(--color-accent);
-  color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  box-shadow: var(--glow-accent);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.settings-form__save:hover:not(:disabled),
+.settings-form__save:focus-visible {
+  background: color-mix(in srgb, var(--color-accent) 82%, white);
 }
 
 .settings-form__save:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 .settings-form__save:focus-visible {

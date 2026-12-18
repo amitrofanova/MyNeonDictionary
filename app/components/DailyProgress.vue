@@ -42,18 +42,43 @@ const barValue = computed(() => Math.min(props.count, barMax.value))
 }
 
 .daily-progress__label {
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .daily-progress__error {
   font-size: var(--font-size-sm);
   color: var(--color-danger);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 
 .daily-progress progress {
   width: 100%;
-  height: 0.5rem;
-  accent-color: var(--color-accent);
+  height: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 75%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+  box-shadow: var(--glow-accent);
+  overflow: hidden;
+  appearance: none;
+}
+
+.daily-progress progress::-webkit-progress-bar {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.daily-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+}
+
+.daily-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
 }
 </style>
